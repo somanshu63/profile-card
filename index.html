@@ -1,0 +1,509 @@
+﻿<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#090a13">
+  <title>Somanshu Grover · Developer ID</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #090a13; --surface: rgba(20,22,38,.78); --surface-2: #15172a;
+      --text: #f2f4ff; --muted: #a2a5bd; --line: rgba(177,184,255,.16);
+      --cyan: #5ef4ed; --violet: #a98bff; --pink: #ff75bd;
+      --shadow: 0 28px 80px rgba(0,0,0,.42); --glow: rgba(94,244,237,.12);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    [data-theme="light"] {
+      color-scheme: light;
+      --bg: #f3f5ff; --surface: rgba(255,255,255,.8); --surface-2: #fff;
+      --text: #17172b; --muted: #666b83; --line: rgba(75,66,130,.16);
+      --cyan: #008f9b; --violet: #704de0; --pink: #d83c8b;
+      --shadow: 0 26px 68px rgba(52,48,100,.14); --glow: rgba(0,143,155,.12);
+    }
+    * { box-sizing: border-box; }
+    body {
+      min-height: 100vh; margin: 0; color: var(--text); background-color: var(--bg);
+      overflow-x: clip;
+      background-image: radial-gradient(ellipse at 15% 12%, color-mix(in srgb, var(--violet) 14%, transparent), transparent 38%),
+        radial-gradient(ellipse at 90% 78%, color-mix(in srgb, var(--cyan) 12%, transparent), transparent 34%),
+        linear-gradient(135deg, transparent 48%, color-mix(in srgb, var(--pink) 3%, transparent));
+      transition: background-color .3s, color .3s;
+    }
+    button, input { font: inherit; }
+    button { color: inherit; }
+    .page { width: min(1100px, 100% - 40px); margin: auto; padding: 26px 0 34px; }
+    header { display:flex; justify-content:space-between; align-items:center; margin-bottom:30px; }
+    .brand { display:flex; gap:10px; align-items:center; color:var(--muted); font-size:.82rem; letter-spacing:.12em; text-transform:uppercase; font-weight:700; }
+    .brand-mark { width:30px; height:30px; display:grid; place-items:center; border:1px solid var(--line); border-radius:9px; color:var(--cyan); box-shadow:0 0 22px var(--glow); }
+    .theme-button { border:1px solid var(--line); background:var(--surface); border-radius:999px; padding:9px 14px; cursor:pointer; display:flex; align-items:center; gap:8px; font-size:.83rem; transition:transform .2s,border-color .2s; }
+    .theme-button:hover { transform:translateY(-2px); border-color:var(--cyan); }
+    .layout { display:grid; grid-template-columns:minmax(300px, .95fr) minmax(340px, 1.05fr); align-items:center; gap:clamp(36px,7vw,88px); }
+    .badge-stage { min-height:678px; display:flex; justify-content:center; align-items:flex-start; position:relative; perspective:1200px; padding-top:0; }
+    .badge-stage::before { content:""; position:absolute; width:340px; height:340px; top:150px; border-radius:50%; background:var(--glow); filter:blur(60px); pointer-events:none; }
+    .pendulum { position:absolute; z-index:1; top:0; left:50%; width:min(310px,88vw); height:603px; transform:translateX(-50%) rotate(0deg); transform-origin:50% 0; }
+    .pendulum.idle { animation:idle-sway 5.4s ease-in-out infinite; }
+    .pendulum.dragging { animation:none; }
+    .lanyard { position:absolute; z-index:0; top:0; left:50%; width:48px; height:190px; transform:translateX(-50%); border-radius:0 0 4px 4px; background:repeating-linear-gradient(135deg,color-mix(in srgb,var(--violet) 78%,transparent) 0 8px,color-mix(in srgb,var(--violet) 58%,transparent) 8px 14px); box-shadow:0 0 12px color-mix(in srgb,var(--violet) 28%,transparent); }
+    .clip { position:absolute; z-index:3; top:153px; left:50%; width:30px; height:27px; transform:translateX(-50%); border:2px solid var(--cyan); border-radius:7px; background:var(--surface-2); box-shadow:0 0 16px var(--glow); }
+    .badge-wrap { position:absolute; top:171px; left:50%; z-index:2; width:min(310px, 88vw); height:432px; transform:translateX(-50%); transform-style:preserve-3d; cursor:grab; touch-action:none; user-select:none; }
+    .badge-wrap.dragging { cursor:grabbing; }
+    .badge-wrap:focus-visible { outline:3px solid var(--pink); outline-offset:6px; border-radius:25px; }
+    @keyframes idle-sway { 0%,100% { transform:translateX(-50%) rotate(-1deg); } 50% { transform:translateX(-50%) rotate(1.2deg); } }
+    .badge-inner { width:100%; height:100%; position:relative; transform-style:preserve-3d; transition:transform .7s cubic-bezier(.2,.7,.2,1); }
+    .badge-wrap.flipped .badge-inner { transform:rotateY(180deg); }
+    .badge-face { position:absolute; inset:0; overflow:hidden; border:1px solid color-mix(in srgb,var(--cyan) 42%,var(--line)); border-radius:23px; background:linear-gradient(145deg,color-mix(in srgb,var(--surface-2) 96%,var(--cyan)),var(--surface-2) 55%,color-mix(in srgb,var(--surface-2) 90%,var(--violet))); box-shadow:var(--shadow),0 0 32px var(--glow),inset 0 1px rgba(255,255,255,.1); backface-visibility:hidden; }
+    .badge-face::before { content:""; position:absolute; inset:0; pointer-events:none; background:linear-gradient(120deg,transparent 18%,rgba(255,255,255,.07) 34%,transparent 48%); }
+    .badge-front { padding:20px 21px; }
+    .badge-top { display:flex; justify-content:space-between; align-items:center; font-size:.65rem; color:var(--muted); font-weight:750; letter-spacing:.14em; text-transform:uppercase; }
+    .badge-top .dot { width:8px; height:8px; display:inline-block; background:var(--cyan); border-radius:50%; box-shadow:0 0 12px var(--cyan); margin-right:6px; }
+    .avatar { width:80px; height:80px; display:grid; place-items:center; margin:18px auto 11px; border-radius:25px; border:1px solid color-mix(in srgb,var(--violet) 65%,transparent); color:var(--text); font-size:1.65rem; font-weight:800; letter-spacing:-.08em; background:linear-gradient(145deg,color-mix(in srgb,var(--cyan) 24%,var(--surface-2)),color-mix(in srgb,var(--violet) 35%,var(--surface-2)) 58%,color-mix(in srgb,var(--pink) 23%,var(--surface-2))); box-shadow:0 0 28px color-mix(in srgb,var(--violet) 25%,transparent); }
+    h1 { margin:0; text-align:center; font-size:1.72rem; letter-spacing:-.055em; }
+    .role { margin:6px 0 15px; text-align:center; color:var(--cyan); font-size:.9rem; font-weight:650; }
+    .divider { height:1px; background:var(--line); margin-bottom:14px; }
+    .skill-label { color:var(--muted); text-transform:uppercase; letter-spacing:.13em; font-size:.63rem; font-weight:750; margin:0 0 10px; }
+    .skills { display:grid; gap:8px; }
+    .skill { display:flex; gap:9px; align-items:center; border:1px solid var(--line); border-radius:10px; padding:7px 10px; background:color-mix(in srgb,var(--surface) 82%,transparent); font-size:.76rem; font-weight:600; }
+    .skill-icon { position:relative; flex:0 0 14px; width:14px; height:14px; color:var(--pink); }
+    .skill-icon::before,.skill-icon::after { content:""; position:absolute; }
+    .skill-icon.ts::before { inset:1px; border:1.5px solid currentColor; border-radius:3px; }
+    .skill-icon.ts::after { width:4px; height:4px; right:0; bottom:0; background:var(--surface-2); border:1px solid currentColor; border-radius:50%; }
+    .skill-icon.node::before { width:8px; height:8px; left:2px; top:2px; border:1.5px solid currentColor; border-radius:50%; box-shadow:0 -4px 0 -2px var(--surface-2),0 -4px 0 -1px currentColor,4px 2px 0 -2px var(--surface-2),4px 2px 0 -1px currentColor,-4px 2px 0 -2px var(--surface-2),-4px 2px 0 -1px currentColor; }
+    .skill-icon.ai::before { inset:2px; border:1.5px solid currentColor; border-radius:50%; }
+    .skill-icon.ai::after { width:4px; height:4px; left:5px; top:5px; border-radius:50%; background:currentColor; box-shadow:0 -5px 0 -1px currentColor,0 5px 0 -1px currentColor,5px 0 0 -1px currentColor,-5px 0 0 -1px currentColor; }
+    .badge-bottom { position:absolute; left:21px; right:21px; bottom:15px; display:flex; justify-content:space-between; color:var(--muted); font-size:.61rem; letter-spacing:.08em; text-transform:uppercase; }
+    .badge-back { transform:rotateY(180deg); display:flex; flex-direction:column; align-items:center; justify-content:center; padding:25px; text-align:center; background:radial-gradient(ellipse at 50% 34%,color-mix(in srgb,var(--violet) 18%,var(--surface-2)),var(--surface-2) 68%); }
+    .back-kicker { position:absolute; top:20px; color:var(--muted); font-size:.63rem; letter-spacing:.16em; text-transform:uppercase; }
+    .code-float { position:absolute; color:var(--pink); opacity:.7; font-family:monospace; font-size:1.1rem; animation:float 3.5s ease-in-out infinite; }
+    .code-float.one { top:83px; left:35px; color:var(--cyan); } .code-float.two { top:126px; right:28px; animation-delay:.8s; } .code-float.three { bottom:72px; left:34px; animation-delay:1.4s; color:var(--violet); }
+    @keyframes float { 0%,100% { transform:translateY(0) rotate(-5deg); opacity:.48; } 50% { transform:translateY(-10px) rotate(5deg); opacity:1; } }
+    .coffee { width:102px; height:90px; position:relative; margin-top:9px; }
+    .cup { position:absolute; bottom:8px; left:9px; width:70px; height:58px; overflow:hidden; border:3px solid var(--cyan); border-top:0; border-radius:5px 5px 20px 20px; box-shadow:0 8px 24px var(--glow); }
+    .cup::before { content:""; position:absolute; width:19px; height:25px; right:-22px; top:6px; border:3px solid var(--cyan); border-radius:0 14px 14px 0; }
+    .coffee-fill { position:absolute; bottom:0; left:0; right:0; height:58%; background:linear-gradient(180deg,#c7774b,#663c5e); border-radius:50% 50% 0 0 / 12% 12% 0 0; animation:fill 3s ease-in-out infinite alternate; }
+    @keyframes fill { from { height:24%; } to { height:76%; } }
+    .steam { position:absolute; bottom:69px; left:27px; width:10px; height:24px; border-left:2px solid var(--pink); border-radius:50%; animation:steam 1.8s ease-in-out infinite; filter:drop-shadow(0 0 4px var(--pink)); }
+    .steam.s2 { left:46px; height:31px; animation-delay:.6s; border-color:var(--violet); } .steam.s3 { left:60px; height:20px; animation-delay:1.1s; }
+    @keyframes steam { 0% { opacity:0; transform:translateY(8px) scaleX(.7); } 45% { opacity:.9; } 100% { opacity:0; transform:translateY(-16px) scaleX(1.3); } }
+    .back-title { font-size:1.14rem; font-weight:760; margin:13px 0 5px; }
+    .status { color:var(--cyan); font-family:ui-monospace,monospace; font-size:.78rem; min-height:1.2em; }
+    .flip-hint { position:absolute; bottom:18px; color:var(--muted); font-size:.68rem; }
+    .instruction { position:absolute; top:641px; color:var(--muted); font-size:.76rem; display:flex; align-items:center; gap:7px; }
+    .panel { border:1px solid var(--line); border-radius:22px; background:var(--surface); box-shadow:var(--shadow); backdrop-filter:blur(14px); overflow:hidden; }
+    .panel-head { padding:21px 23px 18px; border-bottom:1px solid var(--line); display:flex; gap:13px; align-items:center; }
+    .assistant-icon { width:42px; height:42px; border:1px solid color-mix(in srgb,var(--violet) 50%,var(--line)); border-radius:13px; display:grid; place-items:center; color:var(--violet); background:color-mix(in srgb,var(--violet) 10%,transparent); font-size:1.2rem; }
+    .panel-head h2 { margin:0; font-size:1.08rem; letter-spacing:-.03em; }
+    .panel-head p { margin:4px 0 0; color:var(--muted); font-size:.78rem; }
+    .online { margin-left:auto; display:flex; align-items:center; gap:6px; color:var(--muted); font-size:.68rem; }
+    .online::before { content:""; width:7px; height:7px; background:var(--cyan); border-radius:50%; box-shadow:0 0 9px var(--cyan); }
+    .chat { min-height:290px; max-height:365px; padding:20px 20px 8px; overflow:auto; display:flex; flex-direction:column; gap:13px; }
+    .message { max-width:88%; padding:11px 13px; border:1px solid var(--line); border-radius:14px 14px 14px 4px; background:var(--surface-2); font-size:.84rem; line-height:1.5; animation:appear .22s ease-out; white-space:pre-wrap; }
+    .message.assistant { align-self:flex-start; }
+    .message.user { align-self:flex-end; border-color:color-mix(in srgb,var(--violet) 42%,var(--line)); border-radius:14px 14px 4px 14px; background:color-mix(in srgb,var(--violet) 13%,var(--surface-2)); }
+    @keyframes appear { from { opacity:0; transform:translateY(5px); } to { opacity:1; transform:translateY(0); } }
+    .suggestions { padding:8px 20px 13px; display:flex; flex-wrap:wrap; gap:7px; }
+    .suggestion { border:1px solid var(--line); background:transparent; color:var(--muted); border-radius:999px; padding:7px 10px; cursor:pointer; font-size:.7rem; transition:border-color .18s,color .18s; }
+    .suggestion:hover { border-color:var(--cyan); color:var(--cyan); }
+    .composer { display:flex; gap:8px; padding:14px 16px 16px; border-top:1px solid var(--line); }
+    .composer input { min-width:0; flex:1; border:1px solid var(--line); border-radius:12px; padding:11px 13px; background:var(--surface-2); color:var(--text); outline:none; font-size:.83rem; }
+    .composer input:focus { border-color:var(--cyan); box-shadow:0 0 0 3px var(--glow); }
+    .composer input::placeholder { color:var(--muted); opacity:.8; }
+    .send { width:42px; border:0; border-radius:12px; cursor:pointer; background:linear-gradient(135deg,var(--cyan),var(--violet)); color:#10111b; font-weight:800; transition:transform .18s; }
+    .send:hover { transform:translateY(-2px); }
+    .copy-email { display:inline-flex; margin-top:9px; border:1px solid color-mix(in srgb,var(--cyan) 50%,var(--line)); border-radius:8px; padding:6px 10px; background:color-mix(in srgb,var(--cyan) 9%,var(--surface-2)); color:var(--cyan); cursor:pointer; font-size:.74rem; }
+    .copy-email:hover { border-color:var(--cyan); }
+    :focus-visible { outline:2px solid var(--cyan); outline-offset:3px; }
+    footer { text-align:center; color:var(--muted); font-size:.7rem; margin-top:18px; }
+    @media (max-width:760px) { .page { width:min(520px,100% - 30px); padding-top:18px; } header { margin-bottom:19px; } .layout { grid-template-columns:1fr; gap:12px; } .badge-stage { min-height:678px; } .panel { margin:0 0 22px; } .chat { min-height:230px; max-height:340px; } }
+    @media (max-width:380px) { .badge-wrap { width:286px; } .badge-front { padding-left:18px; padding-right:18px; } .badge-bottom { left:18px; right:18px; } .panel-head { padding:18px; } .chat { padding-left:15px; padding-right:15px; } }
+    /* Turn motion off completely for this preference; the badge can still flip instantly. */
+    @media (prefers-reduced-motion:reduce) {
+      *,*::before,*::after { scroll-behavior:auto !important; transition:none !important; }
+      .pendulum,.code-float,.coffee-fill,.steam,.message { animation:none !important; }
+      .coffee-fill { height:52%; }
+      .steam { opacity:.5; }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <header>
+      <div class="brand"><span class="brand-mark">&lt;/&gt;</span><span>Developer profile</span></div>
+      <button class="theme-button" id="themeToggle" type="button" aria-label="Switch color theme"><span id="themeIcon">◐</span><span id="themeLabel">Theme</span></button>
+    </header>
+    <section class="layout" aria-label="Developer profile and assistant">
+      <div class="badge-stage">
+        <div class="pendulum idle" id="pendulum">
+          <div class="lanyard" aria-hidden="true"></div>
+          <div class="clip" aria-hidden="true"></div>
+          <div class="badge-wrap" id="badge" role="button" tabindex="0" aria-label="Developer ID badge. Click to flip; drag to swing.">
+            <div class="badge-inner">
+              <article class="badge-face badge-front">
+                <div class="badge-top"><span>DEV / ID</span><span><i class="dot"></i>Available</span></div>
+                <div class="avatar" aria-hidden="true">SG</div>
+                <h1>Somanshu Grover</h1>
+                <p class="role">Full Stack Developer</p>
+                <div class="divider"></div>
+                <p class="skill-label">Core skills</p>
+                <div class="skills">
+                  <div class="skill"><span class="skill-icon ts" aria-hidden="true"></span>TypeScript &amp; React/Next.js</div>
+                  <div class="skill"><span class="skill-icon node" aria-hidden="true"></span>Node.js &amp; NestJS</div>
+                  <div class="skill"><span class="skill-icon ai" aria-hidden="true"></span>AI/LLM Integration</div>
+                </div>
+                <div class="badge-bottom"><span>Full stack</span><span>Tap to flip ↗</span></div>
+              </article>
+              <article class="badge-face badge-back" aria-label="Coffee animation">
+                <span class="back-kicker">Developer fuel</span>
+                <span class="code-float one">&lt;/&gt;</span>
+                <span class="code-float two">{ }</span>
+                <span class="code-float three">01</span>
+                <div class="coffee" aria-hidden="true">
+                  <span class="steam"></span><span class="steam s2"></span><span class="steam s3"></span>
+                  <span class="cup"><span class="coffee-fill"></span></span>
+                </div>
+                <div class="back-title">One more build?</div>
+                <div class="status" id="statusLine">Brewing code...</div>
+                <span class="flip-hint">Tap badge to flip back</span>
+              </article>
+            </div>
+          </div>
+        </div>
+        </div>
+        <div class="instruction"><span>↔</span> Drag to swing · click to flip</div>
+      </div>
+      <section class="panel" aria-labelledby="assistantTitle">
+        <div class="panel-head"><div class="assistant-icon" aria-hidden="true">✳</div><div><h2 id="assistantTitle">Ask about me</h2><p>A little assistant, powered by a few good answers.</p></div><span class="online">Ready</span></div>
+        <div class="chat" id="chat" aria-live="polite" aria-label="Conversation">
+          <div class="message assistant">Hey! Ask me about Somanshu’s role, skills, or what he builds. ☕</div>
+        </div>
+        <div class="suggestions" aria-label="Suggested questions">
+          <button class="suggestion" type="button">What do you do?</button><button class="suggestion" type="button">What are your skills?</button><button class="suggestion" type="button">Do you work with AI?</button>
+        </div>
+        <form class="composer" id="askForm"><input id="question" type="text" placeholder="Ask me something…" autocomplete="off" aria-label="Your question"><button class="send" type="submit" aria-label="Send question">↗</button></form>
+      </section>
+    </section>
+    <footer>Built with curiosity &amp; caffeine <span aria-hidden="true">✦</span></footer>
+  </main>
+  <script>
+    (() => {
+      const root = document.documentElement;
+      const themeToggle = document.getElementById('themeToggle');
+      const themeLabel = document.getElementById('themeLabel');
+      const themeIcon = document.getElementById('themeIcon');
+      const systemTheme = window.matchMedia('(prefers-color-scheme: light)');
+      let savedTheme = null;
+      try { savedTheme = localStorage.getItem('somanshu-theme'); } catch (_) {}
+
+      // Use a saved choice when available; otherwise keep the page linked to the OS theme.
+      let themeChoice = savedTheme === 'light' || savedTheme === 'dark' ? savedTheme : 'system';
+      function applyTheme() {
+        const resolved = themeChoice === 'system' ? (systemTheme.matches ? 'light' : 'dark') : themeChoice;
+        root.dataset.theme = resolved;
+        themeLabel.textContent = themeChoice === 'system' ? 'System' : resolved === 'light' ? 'Light' : 'Dark';
+        themeIcon.textContent = resolved === 'light' ? '☼' : '☾';
+        themeToggle.setAttribute('aria-label', `Color theme: ${themeLabel.textContent}. Activate to change.`);
+        document.querySelector('meta[name="theme-color"]').content = resolved === 'light' ? '#f3f5ff' : '#090a13';
+      }
+      applyTheme();
+      themeToggle.addEventListener('click', () => {
+        themeChoice = themeChoice === 'system'
+          ? (systemTheme.matches ? 'dark' : 'light')
+          : themeChoice === 'light' ? 'dark' : 'light';
+        try { localStorage.setItem('somanshu-theme', themeChoice); } catch (_) {}
+        applyTheme();
+      });
+      systemTheme.addEventListener?.('change', () => { if (themeChoice === 'system') applyTheme(); });
+
+      const badge = document.getElementById('badge');
+      const pendulum = document.getElementById('pendulum');
+      const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+      let drag = null, angle = 0, angularVelocity = 0, swingFrame = null;
+      const setPendulumAngle = value => {
+        pendulum.style.transform = `translateX(-50%) rotate(${value.toFixed(2)}deg)`;
+      };
+
+      // Narrow screens get a smaller arc so the badge stays inside its column.
+      function angleLimit() {
+        if (window.innerWidth <= 380) return 6;
+        if (window.innerWidth <= 900) return 4;
+        return 18;
+      }
+
+      function settleIntoIdle() {
+        angle = 0;
+        angularVelocity = 0;
+        swingFrame = null;
+        // The strap, clip, and badge share this parent, so one rotation keeps them connected.
+        pendulum.style.transform = '';
+        pendulum.classList.remove('dragging');
+        pendulum.classList.add('idle');
+      }
+
+      function startSwing() {
+        if (reducedMotion.matches) return settleIntoIdle();
+        pendulum.classList.remove('idle');
+        let lastFrame = performance.now();
+        const step = now => {
+          const dt = Math.min((now - lastFrame) / 1000, .035);
+          lastFrame = now;
+          // A damped spring pulls the lanyard toward center, overshoots, then loses energy.
+          const spring = 19, damping = 2.7;
+          const acceleration = -spring * angle - damping * angularVelocity;
+          angularVelocity += acceleration * dt;
+          angle += angularVelocity * dt;
+          setPendulumAngle(angle);
+          if (Math.abs(angle) < .18 && Math.abs(angularVelocity) < .65) return settleIntoIdle();
+          swingFrame = requestAnimationFrame(step);
+        };
+        swingFrame = requestAnimationFrame(step);
+      }
+
+      badge.addEventListener('pointerdown', event => {
+        if (event.button !== undefined && event.button !== 0) return;
+        if (swingFrame !== null) {
+          cancelAnimationFrame(swingFrame);
+          swingFrame = null;
+        }
+        pendulum.classList.remove('idle');
+        pendulum.classList.add('dragging');
+        setPendulumAngle(angle);
+        drag = {
+          x: event.clientX,
+          startAngle: angle,
+          moved: false,
+          lastAngle: angle,
+          lastTime: performance.now(),
+          velocity: 0
+        };
+        badge.setPointerCapture(event.pointerId);
+      });
+      badge.addEventListener('pointermove', event => {
+        if (!drag) return;
+        if (Math.abs(event.clientX - drag.x) > 8) drag.moved = true;
+        if (reducedMotion.matches) return;
+        const horizontalDelta = event.clientX - drag.x;
+        const requestedAngle = drag.startAngle + horizontalDelta * .08;
+        const limit = angleLimit();
+        const nextAngle = Math.max(-limit, Math.min(limit, requestedAngle));
+        const now = performance.now();
+        const dt = Math.max(.008, (now - drag.lastTime) / 1000);
+        drag.velocity = Math.max(-180, Math.min(180, (nextAngle - drag.lastAngle) / dt));
+        drag.lastAngle = nextAngle;
+        drag.lastTime = now;
+        angle = nextAngle;
+        setPendulumAngle(angle);
+      });
+
+      function endDrag() {
+        if (!drag) return;
+        const moved = drag.moved;
+        if (moved && !reducedMotion.matches) {
+          // Bound the release speed by the swing arc so a flick stays in the badge column.
+          const amplitudeCap = angleLimit() * 1.2;
+          const remainingAmplitude = Math.max(0, amplitudeCap * amplitudeCap - angle * angle);
+          const velocityCap = Math.sqrt(19) * Math.sqrt(remainingAmplitude);
+          angularVelocity = Math.max(-velocityCap, Math.min(velocityCap, drag.velocity));
+        }
+        drag = null;
+        pendulum.classList.remove('dragging');
+        if (moved) startSwing();
+        else { settleIntoIdle(); badge.classList.toggle('flipped'); }
+      }
+      badge.addEventListener('pointerup', endDrag);
+      badge.addEventListener('pointercancel', () => {
+        drag = null;
+        startSwing();
+      });
+      badge.addEventListener('keydown', event => {
+        if (event.key === 'Enter' || event.key === ' ') {
+          event.preventDefault();
+          badge.classList.toggle('flipped');
+        }
+      });
+
+      const statuses = ['Brewing code...', 'Compiling…', 'Shipping 🚀'];
+      let statusIndex = 0;
+      let statusTimer = null;
+      const statusLine = document.getElementById('statusLine');
+      function startStatusCycle() {
+        if (reducedMotion.matches || statusTimer !== null) return;
+        statusTimer = window.setInterval(() => {
+          statusIndex = (statusIndex + 1) % statuses.length;
+          statusLine.textContent = statuses[statusIndex];
+        }, 2400);
+      }
+      function stopMotionLoops() {
+        // Stop both JavaScript motion and the CSS idle/decorative loops when the preference changes.
+        if (statusTimer !== null) {
+          window.clearInterval(statusTimer);
+          statusTimer = null;
+        }
+        statusIndex = 0;
+        statusLine.textContent = statuses[0];
+        if (swingFrame !== null) {
+          cancelAnimationFrame(swingFrame);
+          swingFrame = null;
+        }
+        drag = null;
+        settleIntoIdle();
+      }
+      startStatusCycle();
+      reducedMotion.addEventListener?.('change', event => {
+        if (event.matches) stopMotionLoops();
+        else {
+          pendulum.classList.add('idle');
+          startStatusCycle();
+        }
+      });
+
+      const email = 'somanshu63@gmail.com';
+      const qa = [
+        {
+          keys: ['experience', 'years', 'how long', 'career length', 'professional background', 'full stack developer for'],
+          answer: 'Somanshu has nearly 4 years of experience as a full-stack developer.'
+        },
+        {
+          keys: ['current role', 'current job', 'where do you work', 'where does he work', 'where does somanshu work', 'employer', 'oqu', 'present role'],
+          answer: 'Somanshu has worked remotely as a Full Stack Developer at Oqu Ltd, London since August 2024.'
+        },
+        {
+          keys: ['previous work', 'previous job', 'past role', 'sahastra', 'khelomore', 'work history', 'employment history'],
+          answer: 'Somanshu was a Full Stack Developer at Sahastra Architects (2023–2024) and a Frontend Developer Intern at KheloMore (2022–2023).'
+        },
+        {
+          keys: ['tech stack', 'technology stack', 'technologies', 'all skills', 'skills', 'technical skills', 'what can you build', 'skill', 'what do you know'],
+          answer: 'Languages: JavaScript, TypeScript, Python. Frontend: React, Next.js, Redux, Tailwind CSS, HTML5, CSS3, and server-side rendering. Backend: Node.js, NestJS, Express, REST APIs, webhooks, microservices. Databases: MongoDB, Mongoose, Redis. Cloud & DevOps: Azure, GCP, Docker, Vercel, CI/CD with GitHub Actions. Testing: Jest, Vitest, React Testing Library, Postman. Security: JWT, OAuth. AI: LLM integration, prompt engineering, Claude, GitHub Copilot.'
+        },
+        {
+          keys: ['language', 'javascript', 'typescript', 'python'],
+          answer: 'Somanshu uses JavaScript, TypeScript, and Python.'
+        },
+        {
+          keys: ['frontend', 'react', 'next.js', 'nextjs', 'redux', 'tailwind', 'html5', 'css3', 'server side rendering', 'ssr'],
+          answer: 'Frontend tools include React, Next.js, Redux, Tailwind CSS, HTML5, CSS3, and server-side rendering.'
+        },
+        {
+          keys: ['backend', 'node.js', 'nodejs', 'nestjs', 'nest.js', 'express', 'rest api', 'webhook', 'microservice'],
+          answer: 'Backend experience includes Node.js, NestJS, Express, REST APIs, webhooks, and microservices.'
+        },
+        {
+          keys: ['database', 'databases', 'mongodb', 'mongoose', 'redis'],
+          answer: 'Database tools include MongoDB, Mongoose, and Redis.'
+        },
+        {
+          keys: ['cloud', 'devops', 'azure', 'gcp', 'docker', 'vercel', 'ci/cd', 'github actions', 'deployment'],
+          answer: 'Cloud and DevOps tools include Azure, GCP, Docker, Vercel, and CI/CD with GitHub Actions.'
+        },
+        {
+          keys: ['testing', 'jest', 'vitest', 'react testing library', 'postman', 'test'],
+          answer: 'Testing tools include Jest, Vitest, React Testing Library, and Postman.'
+        },
+        {
+          keys: ['security', 'jwt', 'oauth', 'authentication', 'auth'],
+          answer: 'Security experience includes JWT and OAuth.'
+        },
+        {
+          keys: ['ai work', 'ai', 'llm', 'prompt', 'claude', 'copilot', 'artificial intelligence', 'data extraction'],
+          answer: 'Somanshu integrates LLMs into products and improves prompts for accurate data extraction. His AI toolkit includes LLM integration, prompt engineering, Claude, and GitHub Copilot.'
+        },
+        {
+          keys: ['achievement', 'achievements', 'impact', 'result', 'improve', 'improved', 'metric', 'performance', 'automation'],
+          answer: 'Achievements include improving API response times by 30%, reducing manual work by 40% with webhook automation, and improving operational efficiency by 50% with automated workflows.'
+        },
+        {
+          keys: ['integration', 'integrations', 'salesforce', 'pipedrive', 'companies house', 'microsoft graph', 'nylas', 'n8n', 'pipedream'],
+          answer: 'Integrations include Salesforce, Pipedrive, Companies House APIs, Microsoft Graph, Nylas, n8n, and Pipedream.'
+        },
+        {
+          keys: ['education', 'degree', 'university', 'college', 'b.tech', 'btech', 'graduate', 'study', 'studied', 'where did you study', 'where did he study'],
+          answer: 'Somanshu earned a B.Tech in Computer Science from Uttarakhand Technical University in 2021.'
+        },
+        {
+          keys: ['location', 'where are you based', 'where do you live', 'where is he based', 'where is somanshu based', 'based', 'dehradun', 'india', 'remote', 'relocate', 'city'],
+          answer: 'Somanshu is based in Dehradun, India, and is open to remote roles.'
+        },
+        {
+          keys: ['notice period', 'notice', 'availability', 'start date', 'when can you start'],
+          answer: 'Somanshu’s notice period is 30 days.'
+        },
+        {
+          keys: ['contact', 'email', 'reach', 'hire', 'get in touch'],
+          answer: `You can contact Somanshu at ${email}.`,
+          contact: true
+        },
+        {
+          keys: ['name', 'who are you', 'who is'],
+          answer: 'This profile belongs to Somanshu Grover, a Full Stack Developer.'
+        },
+        {
+          keys: ['role', 'do you do', 'what do you do', 'job', 'work'],
+          answer: 'Somanshu is a Full Stack Developer who builds across the frontend and backend.'
+        }
+      ];
+      const chat = document.getElementById('chat');
+      function addMessage(text, who, offerContact = false) {
+        const el = document.createElement('div');
+        el.className = `message ${who}`;
+        el.textContent = text;
+        if (offerContact) {
+          const button = document.createElement('button');
+          button.className = 'copy-email';
+          button.type = 'button';
+          button.textContent = 'Copy email';
+          button.setAttribute('aria-label', `Copy ${email}`);
+          button.addEventListener('click', async () => {
+            let copied = false;
+            try {
+              if (navigator.clipboard?.writeText) {
+                await navigator.clipboard.writeText(email);
+                copied = true;
+              }
+            } catch (_) {}
+            if (!copied) {
+              // Clipboard access can be unavailable on local files, so fall back to a selected textarea.
+              const helper = document.createElement('textarea');
+              helper.value = email;
+              helper.style.position = 'fixed';
+              helper.style.opacity = '0';
+              document.body.appendChild(helper);
+              helper.select();
+              try {
+                copied = document.execCommand('copy');
+              } catch (_) {}
+              helper.remove();
+            }
+            button.textContent = copied ? 'Copied!' : email;
+          });
+          el.appendChild(document.createElement('br'));
+          el.appendChild(button);
+        }
+        chat.appendChild(el);
+        chat.scrollTop = chat.scrollHeight;
+      }
+
+      function answerQuestion(raw) {
+        const q = raw.trim();
+        if (!q) return;
+        addMessage(q, 'user');
+        // Match whole normalized phrases; this keeps the AI topic from matching "email".
+        const normalize = value => value.toLowerCase().replace(/[^a-z0-9]+/g, ' ').replace(/\s+/g, ' ').trim();
+        const normalized = ` ${normalize(q)} `;
+        const match = qa.find(item => item.keys.some(key => normalized.includes(` ${normalize(key)} `)));
+        addMessage(match ? match.answer : `I don't have that answer yet. You can reach Somanshu directly at ${email}.`, 'assistant', !match || match.contact);
+      }
+
+      document.getElementById('askForm').addEventListener('submit', event => {
+        event.preventDefault();
+        const input = document.getElementById('question');
+        answerQuestion(input.value);
+        input.value = '';
+        input.focus();
+      });
+      document.querySelectorAll('.suggestion').forEach(button => {
+        button.addEventListener('click', () => answerQuestion(button.textContent));
+      });
+    })();
+  </script>
+</body>
+</html>
+
