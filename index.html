@@ -39,7 +39,7 @@
     .theme-button { border:1px solid var(--line); background:var(--surface); border-radius:999px; padding:9px 14px; cursor:pointer; display:flex; align-items:center; gap:8px; font-size:.83rem; transition:transform .2s,border-color .2s; }
     .theme-button:hover { transform:translateY(-2px); border-color:var(--cyan); }
     .layout { display:grid; grid-template-columns:minmax(300px, .95fr) minmax(340px, 1.05fr); align-items:center; gap:clamp(36px,7vw,88px); }
-    .badge-stage { min-height:678px; display:flex; justify-content:center; align-items:flex-start; position:relative; perspective:1200px; padding-top:0; }
+    .badge-stage { min-height:700px; display:flex; flex-direction:column; justify-content:flex-start; align-items:center; position:relative; perspective:1200px; padding-top:0; }
     .badge-stage::before { content:""; position:absolute; width:340px; height:340px; top:150px; border-radius:50%; background:var(--glow); filter:blur(60px); pointer-events:none; }
     .pendulum { position:absolute; z-index:1; top:0; left:50%; width:min(310px,88vw); height:603px; transform:translateX(-50%) rotate(0deg); transform-origin:50% 0; }
     .pendulum.idle { animation:idle-sway 5.4s ease-in-out infinite; }
@@ -88,7 +88,8 @@
     .back-title { font-size:1.14rem; font-weight:760; margin:13px 0 5px; }
     .status { color:var(--cyan); font-family:ui-monospace,monospace; font-size:.78rem; min-height:1.2em; }
     .flip-hint { position:absolute; bottom:18px; color:var(--muted); font-size:.68rem; }
-    .instruction { position:absolute; top:641px; color:var(--muted); font-size:.76rem; display:flex; align-items:center; gap:7px; }
+    /* The pendulum stays absolute; this normal-flow hint starts below its full swing envelope. */
+    .instruction { position:relative; z-index:2; width:100%; margin-top:660px; color:var(--muted); font-size:.76rem; display:flex; justify-content:center; align-items:center; gap:7px; text-align:center; }
     .panel { border:1px solid var(--line); border-radius:22px; background:var(--surface); box-shadow:var(--shadow); backdrop-filter:blur(14px); overflow:hidden; }
     .panel-head { padding:21px 23px 18px; border-bottom:1px solid var(--line); display:flex; gap:13px; align-items:center; }
     .assistant-icon { width:42px; height:42px; border:1px solid color-mix(in srgb,var(--violet) 50%,var(--line)); border-radius:13px; display:grid; place-items:center; color:var(--violet); background:color-mix(in srgb,var(--violet) 10%,transparent); font-size:1.2rem; }
@@ -114,7 +115,7 @@
     .copy-email:hover { border-color:var(--cyan); }
     :focus-visible { outline:2px solid var(--cyan); outline-offset:3px; }
     footer { text-align:center; color:var(--muted); font-size:.7rem; margin-top:18px; }
-    @media (max-width:760px) { .page { width:min(520px,100% - 30px); padding-top:18px; } header { margin-bottom:19px; } .layout { grid-template-columns:1fr; gap:12px; } .badge-stage { min-height:678px; } .panel { margin:0 0 22px; } .chat { min-height:230px; max-height:340px; } }
+    @media (max-width:760px) { .page { width:min(520px,100% - 30px); padding-top:18px; } header { margin-bottom:19px; } .layout { grid-template-columns:1fr; gap:12px; } .badge-stage { min-height:700px; } .panel { margin:0 0 22px; } .chat { min-height:230px; max-height:340px; } }
     @media (max-width:380px) { .badge-wrap { width:286px; } .badge-front { padding-left:18px; padding-right:18px; } .badge-bottom { left:18px; right:18px; } .panel-head { padding:18px; } .chat { padding-left:15px; padding-right:15px; } }
     /* Turn motion off completely for this preference; the badge can still flip instantly. */
     @media (prefers-reduced-motion:reduce) {
@@ -168,7 +169,6 @@
             </div>
           </div>
         </div>
-        </div>
         <div class="instruction"><span>↔</span> Drag to swing · click to flip</div>
       </div>
       <section class="panel" aria-labelledby="assistantTitle">
@@ -219,7 +219,8 @@
       const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
       let drag = null, angle = 0, angularVelocity = 0, swingFrame = null;
       const setPendulumAngle = value => {
-        pendulum.style.transform = `translateX(-50%) rotate(${value.toFixed(2)}deg)`;
+        // Keep angle positive for a rightward swing; CSS's y-down coordinates rotate the bottom left on +degrees.
+        pendulum.style.transform = `translateX(-50%) rotate(${(-value).toFixed(2)}deg)`;
       };
 
       // Narrow screens get a smaller arc so the badge stays inside its column.
